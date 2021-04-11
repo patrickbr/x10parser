@@ -28,14 +28,18 @@ func (p X10Parser) parseLine(l string) ([]string, error) {
 
 	sb := strings.Builder{}
 
-	for pos, char := range l {
+	for pos, _ := range l {
+		char := rune(l[pos])
 		if !inquotes && char == '"' {
 			inquotes = true
-		} else if inquotes && char == '"' && l[pos-1] == '"' {
-			sb.WriteRune('"')
-		} else if inquotes && char == '"' && (pos+1 >= len(l) || l[pos+1] != '"') {
-			// skip
-			inquotes = false
+		} else if inquotes && char == '"' {
+			if pos+1 < len(l) && l[pos+1] == '"' {
+				sb.WriteRune('"')
+				pos++
+				continue
+			} else {
+				inquotes = false
+			}
 		} else if !inquotes && char == ';' {
 			ret = append(ret, strings.TrimSpace(sb.String()))
 			sb.Reset()
